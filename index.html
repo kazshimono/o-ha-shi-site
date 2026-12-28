@@ -37,7 +37,7 @@
   .hero-stage{ position:sticky; top:0; height:100svh; overflow:hidden; display:flex; align-items:center; justify-content:center; }
   /* 動画は縦長(9:16)。画面いっぱいに引き伸ばすと箸の先が切れ、PCでは大きくなりすぎるので、
      全体を収めて(contain)、まわりは同じ絵をぼかして敷く（カード14：inset＋同じ画像のぼかし背景） */
-  .hero-backdrop{ position:absolute; inset:-60px; z-index:0; background:url("media/hero_water.jpg") center/cover no-repeat; filter:blur(34px) brightness(.55); }
+  .hero-backdrop{ position:absolute; inset:-60px; z-index:0; background:url("media/hero_mizu.jpg") center/cover no-repeat; filter:blur(34px) brightness(.55); }
   /* 動画の箱そのものを動画の縦横比(720:1292)にして画面に収め、箱のふちをぼかしてぼかし背景へ溶かす */
   .hero-video{ position:absolute; left:50%; top:50%; z-index:0; transform:translate(-50%,-50%); width:min(100vw, calc(100svh * 720 / 1292)); height:auto; aspect-ratio:720/1292; object-fit:cover;
     -webkit-mask-image:linear-gradient(to bottom, transparent 0, #000 9%, #000 91%, transparent 100%), linear-gradient(to right, transparent 0, #000 24%, #000 76%, transparent 100%);
@@ -45,20 +45,19 @@
   /* スマホ（縦長の画面）では左右は画面の端なので、上下だけぼかす */
   /* スマホでは詩と箸の間をあけるため、動画を少し下げる（優奈さん10/23「お箸がもう少し下に」） */
   /* 2026-10-26 PCは横長(16:9)の動画を画面いっぱいに（はみ出す分は舞台で切る）。上下のふちだけ黒へ溶かす */
-  .hero.is-wide .hero-backdrop{ background-image:url("media/hero_water_pc.jpg"); }
+  .hero.is-wide .hero-backdrop{ background-image:url("media/hero_mizu_pc.jpg"); }
   .hero.is-wide .hero-video{ width:max(100vw, calc(100svh * 16 / 9)); aspect-ratio:16/9;
     -webkit-mask-image:linear-gradient(to bottom, transparent 0, #000 7%, #000 90%, transparent 100%); mask-image:linear-gradient(to bottom, transparent 0, #000 7%, #000 90%, transparent 100%); }
   @media (max-aspect-ratio: 3/4){ .hero-video{ top:calc(50% + 9svh); -webkit-mask-image:linear-gradient(to bottom, transparent 0, #000 9%, #000 91%, transparent 100%); mask-image:linear-gradient(to bottom, transparent 0, #000 9%, #000 91%, transparent 100%); } }
   /* 暗い幕：最初は濃く、スクロールで薄くなる＝夜明けのように少しずつ明るく（--p は0→1、JSで更新） */
   .hero-shade{ position:absolute; inset:0; z-index:1; pointer-events:none; background:radial-gradient(ellipse 80% 60% at 50% 46%, rgba(5,5,6,.35) 0%, rgba(5,5,6,.92) 100%); opacity:calc(.92 - var(--p,0) * .62); }
-  #canvas3d{ display:none; } /* TOPの3Dの箸は水面の動画に置き換え。01へ向かう箸(#canvas3d-journey)はそのまま */
-  /* 2026-10-26 世界地図を戻す（カズさんMT：インターナショナルに・11月インドでお祭り）。
-     地図データは前と同じ日本中心図法の ohashi-world-map-v2.svg（Fritz Lekschas氏のsimple-world-map、CC BY-SA 3.0 を加工）。
-     見せ方：水面に映ったように、画面の下のほう(動画の水面)にうっすら。しずくが落ちると波紋に合わせて揺れる。
-     前の「最後の画面だけ全面にうっすら」は暗い幕の下でほぼ見えなかったのでやめた。描画はJS（canvas）で、動画の再生位置に合わせる */
-  .world-map-water{ position:absolute; inset:0; z-index:2; width:100%; height:100%; pointer-events:none; mix-blend-mode:screen; opacity:0; transition:opacity 2.4s ease; }
-  .world-map-water.is-on{ opacity:.85; }
-  .hero.is-final .world-map-water.is-on{ opacity:1; }
+  /* 2026-12-25 カズさんMT(12/21)：お箸は立体(3D)に戻し、上と下をゆっくり逆方向に回す。動画は箸を消した水面だけ(hero_mizu)。
+     世界地図・箸の映り込みも同じ描画面(#canvas3d)で描く。立体が描けない・まだ読み込めていないときは、箸の写真(.hero-fallback)を見せる＝箸が出ない画面をなくす */
+  #canvas3d{ position:absolute; left:0; top:0; z-index:2; pointer-events:none; }
+  .hero-fallback{ transition:opacity .8s ease; }
+  .hero.is-3d .hero-fallback{ opacity:0; }
+  /* 世界地図（2026-10-26 カズさんMTで戻す → 2026-12-25 箸の上まで広げる）。描画は #canvas3d のJS。
+     地図データは日本中心図法の ohashi-world-map-v2.svg（Fritz Lekschas氏のsimple-world-map、CC BY-SA 3.0 を加工） */
   /* 1画面に1文。文は箸の少し上に置く（動画の箸は画面の縦47%あたり）。
      消える文はぼやけながら透明に(0.6秒)、次の文は12px下からふわっと(0.9秒) */
   .intro-lines{ position:absolute; z-index:3; left:0; right:0; top:22%; display:grid; justify-items:center; pointer-events:none; }
@@ -170,6 +169,9 @@
   #sec01 .meaning-item{ padding:6px 0; }
   /* 2026-10-26 優奈さん：箸・橋・端の字の右端が線の♦に重なっていたので、字だけ線から離す（線と♦の位置はそのまま） */
   #sec01 .meaning-kanji{ padding-right:16px; }
+  /* 2026-10-30 優奈さん：スマホで左右のバランスが悪い。漢字の列（96px）の左の空きぶん右へ寄って見えていたので、列を漢字の幅まで詰めて一覧全体を中央に */
+  #sec01 .meaning-item{ grid-template-columns:48px 1fr; }
+  #sec01 .meanings::before, #sec01 .meaning-item::after{ left:48px; }
   /* 常時ゆったり漂う光（他ページの3D演出とバランスを取るための、控えめな常時アニメーション） */
   .bridges::before, .bridges::after{
     content:""; position:absolute; z-index:0; border-radius:50%; pointer-events:none;
@@ -244,6 +246,15 @@
   .story-card-icon{ position:relative; z-index:1; display:flex; align-items:center; justify-content:center; flex:0 0 auto; margin:2px 0; }
   .icon-badge{ position:relative; width:min(40%,78px); aspect-ratio:1/1; border-radius:50%; overflow:hidden; display:flex; align-items:center; justify-content:center; border:1.5px solid rgba(227,176,75,.55); background:radial-gradient(circle at 34% 30%, rgba(227,176,75,.16), rgba(0,0,0,0) 70%); filter:drop-shadow(0 10px 18px rgba(0,0,0,.5)); }
   .icon-badge svg{ width:56%; height:56%; }
+  /* 2026-10-30 優奈さん：カードを「漆の札」に。深い黒＋斜めのつや一筋・内側に金の二重線・番号は金の縁取りで右下に大きく（四隅のカギと茶色のもやはやめる） */
+  /* 同日 優奈さん「くらすぎるかな？」→「もっと明るく」：黒から金茶へのグラデ＋左上に金のあかり・つや/二重線/番号を強める */
+  .story-scatter .story-card{ background:linear-gradient(155deg,#2a2114 0%,#120e09 50%,#1c160d 100%); border-color:rgba(227,176,75,.28); overflow:hidden; }
+  .story-scatter .story-card::before{ background:none; inset:6px; border:1px solid rgba(227,176,75,.8); outline:1px solid rgba(227,176,75,.32); outline-offset:3px; }
+  .story-card-bg{ background:radial-gradient(circle at 24% 14%, rgba(227,176,75,.26), transparent 60%), linear-gradient(118deg, transparent 30%, rgba(255,236,190,.13) 41%, rgba(255,236,190,.03) 47%, transparent 56%); }
+  .story-card-title{ letter-spacing:.08em; }
+  .story-card-desc{ margin-bottom:40px; font-size:11px; line-height:1.8; letter-spacing:.04em; color:rgba(245,242,234,.85); }
+  .story-card-num{ position:absolute; right:12px; bottom:-6px; z-index:0; font-size:58px; font-weight:800; line-height:1; color:transparent; -webkit-text-stroke:1px rgba(255,217,138,.8); }
+  .icon-badge{ overflow:visible; border-width:1px; border-color:rgba(227,176,75,.7); background:none; outline:1px solid rgba(227,176,75,.22); outline-offset:4px; }
 
   /* ０１ ORIGIN：小さな箱の中の文字ではサイト全体の「巨大文字」の世界観と釣り合わないため、
      HERO・02と同じ大きさの文字で直接見せる方式に変更。中身の差し替え自体は維持 */
@@ -398,8 +409,8 @@
     <!-- 2026-10-26 PC(横長の画面)は横長の動画、スマホ(縦長の画面)は縦長の動画。
          data-* は動画ごとの箸の高さ・しずくが落ちる秒と位置・地図の中心（動画の箱に対する割合。地図の揺れと01へ向かう箸の位置合わせに使う） -->
     <video class="hero-video" muted loop playsinline preload="auto" aria-hidden="true"
-      data-sp="media/hero_water.mp4 media/hero_water.jpg" data-sp-geo=".47 1.3 .5 .565 .74"
-      data-pc="media/hero_water_pc.mp4 media/hero_water_pc.jpg" data-pc-geo=".49 1.5 .51 .61 .78"></video>
+      data-sp="media/hero_mizu.mp4 media/hero_mizu.jpg media/hero_water.jpg" data-sp-geo=".44 1.3 .5 .565 .42 .516"
+      data-pc="media/hero_mizu_pc.mp4 media/hero_mizu_pc.jpg media/hero_water_pc.jpg" data-pc-geo=".475 1.5 .51 .61 .46 .531"></video>
     <script>
       (function(){
         var v = document.currentScript.previousElementSibling;
@@ -407,12 +418,13 @@
         var k = wide ? 'pc' : 'sp', f = v.dataset[k].split(' '), g = v.dataset[k + 'Geo'].split(' ');
         document.getElementById('hero').classList.toggle('is-wide', wide);
         v.poster = f[1]; v.src = f[0];
-        v.dataset.stickY = g[0]; v.dataset.dropT = g[1]; v.dataset.dropX = g[2]; v.dataset.dropY = g[3]; v.dataset.mapY = g[4];
+        v.dataset.stickY = g[0]; v.dataset.dropT = g[1]; v.dataset.dropX = g[2]; v.dataset.dropY = g[3]; v.dataset.mapY = g[4]; v.dataset.waterY = g[5];
+        var im = new Image(); im.className = 'hero-video hero-fallback'; im.alt = ''; im.setAttribute('aria-hidden', 'true'); im.src = f[2];
+        v.parentNode.insertBefore(im, v.nextSibling);
       })();
     </script>
     <div class="hero-shade" aria-hidden="true"></div>
-    <canvas class="world-map-water" id="worldMapWater" aria-hidden="true"></canvas>
-    <canvas id="canvas3d"></canvas>
+    <canvas id="canvas3d" aria-hidden="true"></canvas>
     <div class="intro-lines">
       <!-- 2026-10-23 優奈さん：縦書きで、右から1行ずつ並んでいく（前の行は消えない） -->
       <p class="intro-poem">
@@ -498,16 +510,21 @@
           </linearGradient>
         </defs>
       </svg>
+      <!-- 2026-10-30 優奈さん：カードのアイコンを「和の紋」でそろえる（反り橋と青海波／水引の包み／提灯／手まり・細い金の線） -->
       <div class="story-scatter" id="storyStack">
         <a class="story-card" data-i="0" href="2026-09-13-ohashi-detail-01-kaigai-shinshutsu.html">
           <div class="story-card-bg"></div>
           <div class="story-card-title">海外進出支援</div>
           <div class="story-card-icon">
            <div class="icon-badge">
-            <svg viewBox="0 0 494.7 265.7"><g fill="url(#goldChrome)">
-              <path d="m275.9 201.8-1.4 1.46h-2.36v-2.15l1.83-1.18h1.93v1.87zm4.05-6.3v2.12l-1.8-1.08v-1.65h1.8v-5.97h-4.6l-10.94 7.33-2.69-3.09v6.07h-6.65l3.86 10.57h12.67l9.75-11.28 0.44-3.05-1.84 0.03zm-171.6-119.4 2.52-1.719h3.04l-2.51 1.719h-3.05zm22.97-9.127-3.22 2.792h-7.46l-2.31 1.582h1.78l-2.48 1.692h-1.77l2.47-1.692h-4.87l-2.11 1.64-2.15 0.215 0.43-3.705h-1.66l-1.94 1.289-3.6 5.315h-2.12l4.08-6.604 4.81-1.029-0.27-0.903-3.17-0.108-1.5-0.913-1.88 0.913h-2.2l0.9-1.945-4.551-2.082h-38.81l-12.78 13.48v10.36l4.666 4.667 16.32 2.098 2.177 3.302 4.59-0.161 3.788 7.44 7.058-8.861 16.78 0.053 1.11 8.388 2.66 0.07 0.07-10.44 27.16-23.22 1.85-0.32 1.05-3.307h-2.9zm16.06-1.435h9.48l-1.97-3.138-1.78-0.425v-2.251zm-70.28 50.76-3.657-7.88 3.036-3.81-3.787-7.442-4.59 0.161-2.177-3.301-16.32-2.098 0.031 0.032 0.695 7.348 5.02 9.5 2.057-1.59-3.959-8.441v-4.751h2.335l0.091 4.419 7.5 17.62 12.23 5.1 3.052-0.81 2.686 2.74 1.338-2.38h2.818l-0.402-3.09h2.415l3.141-2.34 0.133-3.41-3.435-0.06-2.731 4.48zm135.4-76.39 4.54-2.209v-0.622l-2.25-2.282-3.15 1.046-3.78-0.08-0.8 1.09-2.15-0.05v2.02zm40.41 47.95 0.01-2.144-2.43-0.064-0.02 1.58zm-92.08-68.56v2.26l11.28 0.161 2.89 4.987v4.51l-5.41 3.073 0.16 6.12 3.4 3.437h4.02l6.14-6.489 8.67-2.557 3.25-2.489 6.56-0.405 4.59-1.355 8.65-13.75 5.33-1.09 1.88-1.89-15.37-1.546-13.28 1.546h-16.08l-9.27 3.221zm261.6 87.05-1.31-1.37-2.15 3.06 2.15 2.01zm-20.64-37.93 0.43-2.416-4.51-0.725-1.72-2.819h-8.59l-17.56-4.348-1.93 4.348-7.14-2.174-5.33 4.06 17.36 10.14 20.08 0.215 2.42-4.924zm3.81 45.98-2.58 0.57v1.52l1.05 1.27 1.53-1.91zm-9.61-51.94 1.72 2.819 4.51 0.725-0.43 2.416-6.48 1.357-2.43 4.924-20.08-0.215-17.36-10.14-7.51 5.725 1.25 5.811-7.52 2.793 2.15 5.26 8 3.65 0.32 6.443 20.94 7.242 3.86-3.538 8.22 3.538-1.13 3.06 4.35 7.25 7.62-3.86 4.98 4.26 2.11-1.2 0.08 2.05 12.48-4.46 4.08-9.132-7.28-11.98 3.74-4.079h-4.3l-1.38 0.893-2.7-4.435 3.44-3.007 2.36 4.504 3.31-2.277 6.35-4.374v-8.483l-10.52-2.684-7.73-7.571h-7.51l1.71 6.067zm43.39 12.76 2.94-0.04 1.25-2.134-6.53-2.738 0.13 5.395 1.29 0.765zm-8.12 12.47-0.48 1.659 6.47-0.955 0.5 2.498 1.47-0.624 0.16-1.966 4.34-1.115-0.23-5.673-1.97-3.439-1.96-0.568 1.12 5.154-4.01 3.637zm-1.14 3.202 2.34-0.295 0.76 1.128-0.84 2.657zm6.24-1.1-1.13 2.053-1.49-1.691zm-7.08 35.04-3.55-0.37-1.29-1.61 1.29-2.96-1.28-2.84-2.34-0.05-0.57 5 3.31 3.99 3.88 0.49zm-11.18 8.87 1.57 0.31 2.79-2.32-0.06-1.9zm12.25 3.59v2.23l2.33-0.7-0.79-1.44 1.88-0.48-1.6-4.99-1.18 3.08h-3.86zm-6.87-11.13 1.66 1.63-0.54 1-1.34-1.31zm1.66 3.99 1.18 0.8 1.29-1.95-1.72-0.21zm4.4-2.04 1.62 2.09h1.77l-1.69-2.72zm0 1.76 0.91 1.59-0.73 0.97-1.28-1.93zm-1.93 1.61 0.83 1.25-0.83 1-0.95-1.16zm3.15 32.76 1.09 1.5 3.06-0.37v-1.13zm-24.59-17.64 0.15 4.32 2.46 4.3h7.82l3.87-4.94v-8.96l-2.79 0.29-2.26 4.27-7.57 1.69-1.63-0.99zm-5.56 11.28v-3.3l-12.89-13.37-4.41-1.69 14.93 20.33zm15.06 5.88 0.24 1.12-16.11-2.73 2.42-1.94 4.02 1.53 3.63-0.8zm10.3 0h-2.49l0.48 1.61h2.38l1-0.81zm-4.35 2.61 0.73 0.89h1.73l-0.6-1.29zm9.14-2.13-2.49 2.78 1.89 0.24 1.69-1.52zm-8.29-4.91 1.85-0.57-0.56-3.26 1.09-1.21 0.92 2.42 2.22 0.77v-1.74l-1.25-2.76 2.37-1.99-3.78 0.16-0.78-1.08 1.5-1.65 2.78 0.96 1.37-0.12 2.05-2.42-1.8-0.04-1.17 0.77-3.87-0.94-2.56 2.31 0.18 3.66-1.49 1.98zm13.89-5.19-0.43 1.51 4.19-0.43v-1.08zm0.97-9.75-1.4 1.38-0.53 3.44 1.93 0.47-0.43-3.05 1.12-1.4zm9.49 9.15-0.56-2.98-4.59 0.65zm-0.31 2.48 6.4 2.67 1.15 3.27-2.13 1.3 5.48 1.9v-10.79l-4.45-2.32-4.15 3.37-4.39-1.73-0.49 2.42zm-19.06-71.18-4.32-3.535-1.91 1.764 2.58 5.584 3.12-0.215zm-4.32-3.535-1.91-1.564 2.47-0.322-0.43-4.939-6.35 4.374 1.86 3.53 2.45 0.685zm-5.53 56.98-3.44 4.63-7.94 3.67 1.63 0.99 7.57-1.69 2.26-4.27 2.79-0.29v-3.28zm-26.32 0 1.38 4.48 5.68 4.84 0.44-1.72-5.36-7.92zm68.12 27.58 3.81-3.5 4.94 4.82 4.51 0.92-5.58-5.58 0.27-2.95-9.94-5.2v10.79zm10.46-5.78 2.01 1.2 3.47-1.95v-2.02zm2.8-5.67 4.05 2.9 1.62-0.55-4.11-2.45zm-84.29-42.84-4.35-7.25 1.12-3.06-2.52-1.08-3.38 2.43-1.59 10.99 2.51 2.1 0.96 5.02 1.77 0.53 1.27-1.59 2.36 2.66 1.31 4.86-0.31 5.02 2.03-3.98-3.65-13.16 2.47-1.79zm7.3 6.18 2.92 3.97-2.73 2.74h6.12v-1.56l-5.96-6.34-1.32-4.08-4.14-2.02-2.19 1.11v1.7l2.14 1.25v3.23zm-5.16 0v-3.23l-2.14-1.25-2.47 1.79 3.65 13.16-2.03 3.98-0.12 1.98 3.54 3 0.34 1.1 2.14-0.32-3.44-5.07 0.8-7.84 3.87 3.83v-3.21l3.94-3.95-2.92-3.97zm4.14 7.92v3.21l1.93 1.92 2.17-0.3 3.23-2.42v-3.62h-6.12zm1.37-9.11 5.96 6.34v5.18l-3.23 2.42 0.08 3.46 6.18-4.08-0.21-6.07-6.45-6.81 0.32-3.73 2.3-1.3-4.98-4.26-5.43 2.75 4.14 2.02zm-25.77-13.2-1.37 0.64 1.94 6.13 1.25-1.21 5.58 4.68 0.36-2.5-2.93-2.74-0.48-3.28-2.34 0.96zm2.01-0.42-3.38-0.84 0.47-2.12-0.97-0.336-2.07 3.296-11.37-4.306 0.03-3.632-2.84-0.984-0.32-6.443-2.48-1.13h-2.29l-3.4 2.416-0.09 2.057 2.06 1.167 0.98 4.021-4.47 4.114h-2.86v3.04l2.14 0.81v2.62l-3.86 1.03 0.33 0.39 3.19 1.01-1.49 1.53 1.41 1.83 2.53 0.3 0.45-2.1 1 0.01 8.13 23.38 5.16-3.17 0.8-9.4 11.77-11.37-1.94-6.13 1.37-0.64 2.01 2.68 2.34-0.96 0.48 3.28 2.93 2.74 1.23-8.49 3.38-2.43-5.69-2.458-3.86 3.538zm-17.29-7.938-0.03 3.632 11.37 4.306 2.07-3.296zm14.38 4.978-0.47 2.12 3.38 0.84 0.81-1.68zm-64.41-27.17 2.41 2.002 3.07-0.848 2.72 2.27-0.47-5.894 4.19-0.966 5.52 3.785 4.62-0.886 3.38 4.456 3.26-0.144 3.19-2.621 7.53-0.327 4.82 2.233-1.25-5.811 7.51-5.723-4.33-2.532-25.24-8.901-9.95 2.243v4.498h-17.64v5.812l2.36 2.952 5.05-2.04 3.01 2.04-3.65 1.771zm19.32 13.88-1.69-2.737-6.6-2.094-3.9 1.3-0.07 1.737-4.97-0.003-2.74-4.835-6.55 0.647v1.933l7.95 13.49 2.36 0.226 5.48 5.717 10.09 3.01h2.8l2.03-3.49-2.25-2.821-3.22-9.341zm-11.12-10.45-2.72-2.27-3.07 0.848 4.9 4.058-0.18 4.286 3.9-1.3 6.61 2.094 1.69 2.737 6.28-3.221-10.35-8.283h-4.39zm26.12 23.98h2.86l4.47-4.114-0.98-4.021-2.06-1.167 0.09-2.057 3.4-2.416h2.29l-4.77-2.179-5.08 0.733-1.61 6.978-5.87 5.427-6.3-0.063 0.5 1.428 2.25 2.821-2.03 3.49h8.8l2.32 2.64 3.86-1.03v-2.62l-2.14-0.81zm-16.88-27.06-5.52-3.785-4.19 0.966 0.47 5.894 2.67-1.051h4.39l10.35 8.283 3.39 0.907-1.54-4.53 4.81-1.38 0.27-2.048-7.1 0.314-3.38-4.456zm1.88 13.53-1.28 2.739 2.72 7.913 6.3 0.063 5.87-5.427 1.61-6.978-1.04-2.94-4.5 2.316-3.39-0.907zm13.75-5.985-4.04-1.311-1.57 0.452 1.54 4.53 4.5-2.316 1.04 2.94 5.08-0.733-0.75-0.341-1.48-3.631zm-1.18-6.738-3.19 2.621 3.84-0.17-0.27 2.048-3.24 0.928 4.04 1.311 4.32-0.41-0.67-1.629 7.52-2.793-4.82-2.233zm-38.55 3.772 2.88 2.628 3.13-0.309-2.18-3.841-2.36-0.584zm-6.19-1.087 4.27 1.087h1.92l1.47-2.106-5.45-2.471-2.21 0.478zm5.65 4.053 3.42-0.338-2.88-2.628h-1.92zm-32.55-32.75-1.13 0.267 0.29 0.217-0.32 1.45-3.17-1.45 0.01 1.882 4.32 1.102 3.11 1.423 1.2-1.026-0.43-3.056-1.58 0.48zm-4.31 4.517 2.41 0.803 0.66 1.364 0.52 1.455 3.83-3.248-3.11-1.423-4.32-1.102zm12.24-0.652h-3.62l-5.03 4.274 0.8 2.205 7.21 1.15 4.5-0.982-2.68-1.09 1.61-1.027zm-10.04-5.588-0.38 0.966 1.36 1.024 1.13-0.267 2.3 1.289 1.58-0.48-0.49-3.481-0.9 0.845zm9.4 13.22-7.21-1.15 0.45 1.252-2.58 3.217v1.82h9.75l0.94 1.782-1.69 2.649 1.48 0.619 0.4-1.228h5.78l-1.28 1.328 1.78 1.007 2.4-0.188-2.28-2.912 6-1.275 1.53-3.436-10.97-4.467zm-13.73-28.16-10.1 7.408v6.589l-1.39 2.177 3.8 4.375 6.2-5.49-2.9-3.6 6.53-7.137h1.29l-1.78-4.322zm-17.81 16.67 5.91-0.966 0.41 0.471 1.39-2.177v-6.589l10.11-7.408h5.59v-1.845l-5.73 0.292-19.65 13.6zm23.41-16.67h-3.94l1.77 4.322h1.04l-3.14 7.113 3.67 1.852h5.59l3.14-3.624-5.21-11.66-2.92 0.148zm169.4 32.4h1.93l-6.81-6.979-1.93-0.055 5.47 6.765 2.68 4.993h1.99zm-170.5-10.41-2.41-0.803 0.01 1.603 3.06 0.564zm144.1-24.13-1.85-2.513-11.44-1.87-3.22 2.899h-9.26l-3.86-2.899h-20.94l-1.29-4.616h-19.33l-17.04 7.622 3.73 4.618-3.22 3.328-2.91-9.511-5.14-0.407 2.47 5.623-19.87 0.537-18.57 7.623-2.45-4.668 7.06 0.266 3.44-1.718-13.53-4.314-2.88 0.147 5.21 11.66-3.14 3.624-0.76 0.71 0.49 3.481 0.43 3.056h3.62l2.79 4.53-1.61 1.027 2.68 1.09 10.97 4.467-1.53 3.436 0.72 1.717-1.77 0.483 0.31 2.824 6.41 2.245 2.21-0.478 5.45 2.471 2.36 0.584-1.47-2.577v-5.229l-2.36-2.952v-5.812h17.64v-4.498l9.95-2.243 25.24 8.901 4.33 2.53 5.33-4.06 7.14 2.174 1.93-4.348 17.56 4.348h8.59l3.22-0.644-1.72-6.067h7.52l7.73 7.571 10.52 2.684v8.483l4.61-0.81 2.48-3.7v-6.872l-7.09-8.053-6.87-0.107 1.18-8.482 14.17 0.107 1.54-4.814 5.98 2.263 0.02-2.219 1.48 0.153 2.58 2.469-2.49 1.695-0.3 5.069 10.09 9.557v-9.234l-5.69-5.477 13.48-4.268 0.17-1.376-6.78-1.845 2.64-2.057 6.06 1.252 4.11 0.081-3.3-3.541-21.16-4.191z"/>
-              <path d="m481.4 220-1 3.2 7.3-5.2-2.1-2.8v-3.2l-1.2 0.5v4.5zm-19.2 10.5 15.2-7.7v2l-11.7 7.7zm-62.3-39.5 12.8-6 9.5-10.5 5.2 2.3 2.3-4.8 8.7-0.2-2.2 4 7.2 6.2 4.8-4.8v-6.7l2.2 0.7 2.5 12 7.8 11-0.8 8.3-14.2 14.7-12.3-0.7-1.5-8.3-4.2 1.8-4-3.5-24.3 5.3-1.5-1.8 2-4.8z"/>
-            </g></svg>
+            <svg viewBox="0 0 200 200">
+              <g fill="none" stroke="url(#goldChrome)" stroke-linecap="round" stroke-linejoin="round" stroke-width="6">
+                <path d="M22 104Q100 54 178 104"/>
+                <path d="M22 84Q100 34 178 84" stroke-width="4"/>
+                <path d="M52 73V92M100 59V79M148 73V92M48 98V128M152 98V128" stroke-width="4"/>
+              </g>
+              <g fill="none" stroke="url(#goldChrome)" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"><path d="M25 172A30 30 0 0 1 85 172"/><path d="M35 172A20 20 0 0 1 75 172"/><path d="M45 172A10 10 0 0 1 65 172"/><path d="M70 172A30 30 0 0 1 130 172"/><path d="M80 172A20 20 0 0 1 120 172"/><path d="M90 172A10 10 0 0 1 110 172"/><path d="M115 172A30 30 0 0 1 175 172"/><path d="M125 172A20 20 0 0 1 165 172"/><path d="M135 172A10 10 0 0 1 155 172"/></g>
+            </svg>
            </div>
           </div>
           <div class="story-card-desc">誰かの、物語のはじまりに。</div>
@@ -519,11 +536,13 @@
           <div class="story-card-icon">
            <div class="icon-badge">
             <svg viewBox="0 0 200 200">
-              <path d="M40 65 Q100 25 160 65" fill="none" stroke="url(#goldChrome)" stroke-width="4" stroke-dasharray="7 7" stroke-linecap="round"/>
-              <g fill="none" stroke="url(#goldChrome)" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
-                <path d="M62 95 100 78 138 95 138 145 100 162 62 145Z"/>
-                <path d="M62 95 100 112 138 95"/>
-                <path d="M100 112 100 162"/>
+              <g fill="none" stroke="url(#goldChrome)" stroke-linecap="round" stroke-linejoin="round" stroke-width="6">
+                <path d="M46 78H154V170H46Z"/>
+                <path d="M100 78V170" stroke-width="4"/>
+                <path d="M92 78V170M108 78V170" stroke-width="3"/>
+                <path d="M100 74C78 46 52 54 62 72C70 86 92 80 100 74Z"/>
+                <path d="M100 74C122 46 148 54 138 72C130 86 108 80 100 74Z"/>
+                <path d="M98 76L80 108M102 76L120 108" stroke-width="4"/>
               </g>
             </svg>
            </div>
@@ -537,11 +556,13 @@
           <div class="story-card-icon">
            <div class="icon-badge">
             <svg viewBox="0 0 200 200">
-              <g fill="url(#goldChrome)">
-                <path d="M42 58 Q100 34 158 58" fill="none" stroke="url(#goldChrome)" stroke-width="8" stroke-linecap="round"/>
-                <rect x="64" y="84" width="72" height="8" rx="4"/>
-                <rect x="64" y="58" width="8" height="112" rx="4"/>
-                <rect x="128" y="58" width="8" height="112" rx="4"/>
+              <g fill="none" stroke="url(#goldChrome)" stroke-linecap="round" stroke-linejoin="round" stroke-width="6">
+                <path d="M100 14V30"/>
+                <path d="M78 30H122V42H78Z"/>
+                <path d="M78 158H122V170H78Z"/>
+                <path d="M80 42C40 70 40 130 80 158M120 42C160 70 160 130 120 158"/>
+                <path d="M60 64Q100 74 140 64M50 86Q100 98 150 86M48 112Q100 124 152 112M54 136Q100 146 146 136" stroke-width="3.5"/>
+                <path d="M100 170V186" stroke-width="4"/>
               </g>
             </svg>
            </div>
@@ -555,12 +576,10 @@
           <div class="story-card-icon">
            <div class="icon-badge">
             <svg viewBox="0 0 200 200">
-              <g fill="url(#goldChrome)" stroke="url(#goldChrome)" stroke-width="1" stroke-linejoin="round">
-                <polygon points="95,90 125,130 90,165 60,128"/>
-                <polygon points="95,90 25,70 60,128"/>
-                <polygon points="90,165 35,190 68,168"/>
-                <polygon points="95,90 105,82 145,35 133,45"/>
-                <polygon points="145,35 170,18 150,48"/>
+              <g fill="none" stroke="url(#goldChrome)" stroke-linecap="round" stroke-linejoin="round" stroke-width="6">
+                <circle cx="100" cy="102" r="64"/>
+                <path d="M100 38L164 102L100 166L36 102Z" stroke-width="4.5"/>
+                <circle cx="100" cy="102" r="18" stroke-width="4.5"/>
               </g>
             </svg>
            </div>
@@ -596,15 +615,18 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
   const canvas = document.getElementById('canvas3d');
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true, preserveDrawingBuffer:true }); // 描く回数を減らした時に、合間で箸が消えないように絵を残す
+  // iPhone(Safari)系は、途中で描く面の大きさを変えると箸が表示から消える(12/25 WebKitで確認)。
+  // スマホ・タブレットでは最初の大きさのまま変えず、見た目の大きさ(CSS)だけ合わせる
+  const heroTouch = window.matchMedia('(hover:none)').matches; let heroSized = false;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, heroTouch ? 1.75 : 2));
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 100);
   camera.position.set(0, 0, 9);
 
   function resize(){
     const w = window.innerWidth, h = window.innerHeight;
-    renderer.setSize(w, h);
+    if(heroTouch && heroSized){ canvas.style.width = w + 'px'; canvas.style.height = h + 'px'; } else { renderer.setSize(w, h); heroSized = true; }
     const aspect = w/h;
     camera.aspect = aspect;
     // 縦長の画面では、カメラを引くだけだとお箸が小さくなりすぎて全体のバランスが悪くなるため、
@@ -700,48 +722,172 @@
     mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
   });
 
-  let visible = true;
   const heroEl = document.querySelector('header.hero');
-  function checkHeroVisible(){
-    const r = heroEl.getBoundingClientRect();
-    // 2026-10-23 TOPの3Dの箸は水面の動画に置き換えたので描画しない（箸の形・回転の値は01へ向かう箸が引き継ぐ）
-    visible = false;
-  }
-  window.addEventListener('scroll', checkHeroVisible, {passive:true});
-  window.addEventListener('resize', checkHeroVisible);
-  checkHeroVisible();
-
-  let scrollProgress = 0;
-  window.addEventListener('scroll', ()=>{
-    scrollProgress = Math.min(1, window.scrollY / (window.innerHeight * 0.8));
-  }, {passive:true});
-
   const clock = new THREE.Clock();
-  const REVERSAL_CYCLE_SEC = 18; // motion-onsetで注意を引き戻す周期（科学的根拠：motion onsetが注意を再度捉える）
-  function animate(){
-    requestAnimationFrame(animate);
-    const t = clock.getElapsedTime();
-    if(visible){
-      const speed = 0.0005 + mouseX*0.0003;
-      const spinDir = Math.floor(t / REVERSAL_CYCLE_SEC) % 2 === 0 ? 1 : -1;
-      const step = speed * spinDir;
-      stick1.rotation.y += step;
-      stick2.rotation.y -= step;
-      group.rotation.x = 0.18 + mouseY*0.12;
-      stick1.position.y = 0.32 + scrollProgress*0.9;
-      stick2.position.y = -0.32 - scrollProgress*0.9;
-      group.position.z = scrollProgress * -2;
-      glowSprite.material.opacity = 0.5 * (1 - scrollProgress*0.6);
-      const pos = dustGeo.attributes.position;
-      for(let i=0;i<dustCount;i++){
-        pos.array[i*3+1] += 0.0022 * dustSpeed[i];
-        if(pos.array[i*3+1] > 4) pos.array[i*3+1] = -4;
+  const REVERSAL_CYCLE_SEC = 18; // CONTACTの箸が回る向きを変える周期
+
+  // ── 2026-12-25 TOPの立体の箸・世界地図・水への映り込み（カズさんMT 12/21） ──
+  // 箸：最初のデザインと同じく、上と下がゆっくり逆方向に回る。真正面を向いて点に見えないよう、行って戻る
+  // 地図：箸の上(水の粒が飛ぶ高さ)まで。しずくが落ちた時刻と位置から波の輪を広げ、地図ごと波打たせる
+  const HERO_SWING = 0.54, HERO_PERIOD = 12, HERO_RY = -0.12; // 6秒かけて約31度ひらき、6秒かけて戻る（元のデザインは18秒ずつ。12/25 優奈さん「遅すぎるかも」→3倍）
+  const heroWide = heroEl.classList.contains('is-wide');
+  const HERO_RX = heroWide ? 0.07 : 0.12, HERO_GAP = heroWide ? 0.2 : 0.27; // PCは箸が大きく写るので、詩と水面に触れないよう控えめに
+  const heroReduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const heroVideo = heroEl.querySelector('.hero-video');
+  const heroDrop = { t:+heroVideo.dataset.dropT, x:+heroVideo.dataset.dropX, y:+heroVideo.dataset.dropY, map:+heroVideo.dataset.mapY, water:+heroVideo.dataset.waterY };
+  scene.remove(glowSprite); scene.remove(dust); // 光と粒は動画にあるので使わない（glowTexはCONTACTで使う）
+  const heroRig = new THREE.Group();
+  scene.add(heroRig); heroRig.add(group);
+  renderer.autoClear = false;
+  const mirrorRT = new THREE.WebGLRenderTarget(4, 4);
+  const mapCanvas = document.createElement('canvas'); mapCanvas.width = mapCanvas.height = 4;
+  const mapTex = new THREE.CanvasTexture(mapCanvas);
+  mapTex.minFilter = THREE.LinearFilter; mapTex.generateMipmaps = false; mapTex.premultiplyAlpha = false;
+  // 動画の波紋そのもので地図をゆがませ、水の中にあって透けて見えるようにする
+  const vidTex = new THREE.VideoTexture(heroVideo);
+  vidTex.minFilter = vidTex.magFilter = THREE.LinearFilter; vidTex.generateMipmaps = false;
+  const blankTex = new THREE.DataTexture(new Uint8Array([60,60,60,255]), 1, 1); blankTex.needsUpdate = true;
+  const waterMat = new THREE.ShaderMaterial({
+    transparent:true, depthTest:false, depthWrite:false,
+    blending:THREE.CustomBlending, blendSrc:THREE.OneFactor, blendDst:THREE.OneMinusSrcAlphaFactor, blendEquation:THREE.AddEquation,
+    uniforms:{ uMap:{value:mapTex}, uMirror:{value:mirrorRT.texture}, uVid:{value:vidTex}, uBox:{value:new THREE.Vector4(0,0,1,1)}, uSize:{value:new THREE.Vector2(1,1)}, uPx:{value:new THREE.Vector2(1,1)},
+      uRect:{value:new THREE.Vector4(0,0,1,1)}, uDrop:{value:new THREE.Vector2()}, uAge:{value:-1}, uTime:{value:0}, uUnit:{value:700}, uWater:{value:0}, uMapOn:{value:0}, uStill:{value:heroReduce ? 1 : 0} },
+    vertexShader:'void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader:`
+      precision highp float;
+      uniform sampler2D uMap, uMirror, uVid; uniform vec2 uSize, uDrop; uniform vec4 uRect, uBox; uniform vec2 uPx; uniform float uAge, uTime, uUnit, uWater, uMapOn, uStill;
+      // 波の輪：中心から広がり、輪の内側に小さな波が続く。5秒ほどで静まる
+      float wave(float r, float age){
+        float front = age * uUnit * .30, d = r - front;
+        float env = d > 0. ? exp(-d*d / (uUnit*uUnit*.0016)) : exp(d / (uUnit*.17));
+        return sin(d * 6.2832 / (uUnit*.085)) * env * exp(-age*.42) * smoothstep(5.8, 4.2, age);
       }
-      pos.needsUpdate = true;
-      renderer.render(scene, camera);
+      float lum(vec2 p){ vec2 v = (p - uBox.xy) / uBox.zw; return dot(texture2D(uVid, vec2(v.x, 1. - v.y)).rgb, vec3(.3, .6, .1)) * step(0., v.y) * step(v.y, 1.); }
+      void main(){
+        vec2 p = vec2(gl_FragCoord.x*uPx.x, uSize.y - gl_FragCoord.y*uPx.y); // 画面の左上からのpx
+        vec2 q = p - uDrop, e = vec2(q.x, q.y / .55);
+        float r = length(e) + .001, w = uAge > 0. && uStill < .5 ? wave(r, uAge) : 0.;
+        // 地図
+        vec2 off = e / r * w * uUnit * .030;
+        off.x += (1. - uStill) * sin(uTime*1.1 + p.y*.045) * uUnit*.0016;
+        // 水面より下は、動画の波紋の明暗で地図が曲がり、波の光った所は明るく・影は暗く透ける
+        float g = uUnit*.010, L = lum(p), sea = smoothstep(uWater - uUnit*.01, uWater + uUnit*.03, p.y);
+        vec2 ref = vec2(lum(p + vec2(g,0.)) - lum(p - vec2(g,0.)), lum(p + vec2(0.,g)) - lum(p - vec2(0.,g)));
+        off += ref * uUnit*.045 * sea;
+        vec2 uv = (p + off - uRect.xy) / uRect.zw;
+        vec4 col = vec4(0.);
+        if(uv.x > 0. && uv.x < 1. && uv.y > 0. && uv.y < 1.){
+          float m = texture2D(uMap, vec2(uv.x, 1. - uv.y)).a;
+          vec2 c = uv*2. - 1.;
+          float edge = smoothstep(1., .86, c.y) * smoothstep(1., .97, -c.y) * smoothstep(1., .93, abs(c.x));
+          float lit = m * edge * uMapOn * (.42 + .75*max(w, 0.) - .22*max(-w, 0.)) * mix(1., .62 + 1.7*L, sea);
+          col.rgb += vec3(.94, .80, .56) * lit;
+          col.a += lit * .25;
+        }
+        // 箸の映り込み（水面より下だけ・下へいくほど薄く）
+        float dep = p.y - uWater;
+        if(dep > 0.){
+          vec2 s = p + vec2(w * uUnit*.022 + (1.-uStill)*sin(uTime*1.3 + p.y*.16)*uUnit*.0018, w * uUnit*.010);
+          vec4 mir = texture2D(uMirror, vec2(s.x / uSize.x, 1. - s.y / uSize.y));
+          float o = .62 * smoothstep(0., uUnit*.01, dep) * exp(-dep / (uUnit*.16));
+          col = col * (1. - mir.a*o) + vec4(mir.rgb, mir.a) * o;
+        }
+        gl_FragColor = col;
+      }`
+  });
+  const waterScene = new THREE.Scene();
+  const waterQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), waterMat); waterQuad.frustumCulled = false;
+  waterScene.add(waterQuad);
+
+  const mapImg = new Image();
+  let mapReady = false, heroW = 0, heroH = 0, heroBox = null;
+  function heroLayout(){
+    heroW = window.innerWidth; heroH = window.innerHeight;
+    const dpr = renderer.getPixelRatio();
+    mirrorRT.setSize(Math.round(heroW*dpr*.75), Math.round(heroH*dpr*.75));
+    const st = heroEl.querySelector('.hero-stage').getBoundingClientRect(), v = heroVideo.getBoundingClientRect();
+    heroBox = { x:v.left - st.left, y:v.top - st.top, w:v.width, h:v.height };
+    const u = waterMat.uniforms;
+    // 大きさと位置：元のデザインと同じ。世界全体が画面に収まる大きさで、画面の真ん中に置く。
+    // スマホは、水ぎわの少し下から始める（画面の高さが違っても箸に寄らないように）。波紋の向こうに透けて見える
+    const sp = heroW < 700, mw = sp ? heroW*1.02 : Math.min(heroW, st.height * 831.8 / 458.6), mh = mw * 458.6 / 831.8;
+    u.uSize.value.set(heroW, heroH); u.uPx.value.set(heroW/canvas.width, heroH/canvas.height); u.uUnit.value = heroW < 700 ? heroBox.h : heroBox.h*.95;
+    u.uRect.value.set(heroW/2 - mw/2, sp ? heroBox.y + heroBox.h*(heroDrop.water + .027) : st.height/2 - mh/2, mw, mh);
+    { const k = Math.max(heroBox.w/(heroVideo.videoWidth || heroBox.w), heroBox.h/(heroVideo.videoHeight || heroBox.h)),
+        vw = (heroVideo.videoWidth || heroBox.w)*k, vh = (heroVideo.videoHeight || heroBox.h)*k;
+      u.uBox.value.set(heroBox.x + (heroBox.w - vw)/2, heroBox.y + (heroBox.h - vh)/2, vw, vh); }
+    u.uDrop.value.set(heroBox.x + heroBox.w*heroDrop.x, heroBox.y + heroBox.h*heroDrop.y);
+    u.uWater.value = heroBox.y + heroBox.h*heroDrop.water;
+    if(mapReady){
+      const tw = Math.min(2048, Math.round(mw*dpr)), th = Math.round(tw * 458.6 / 831.8);
+      if(mapCanvas.width !== tw){
+        mapCanvas.width = tw; mapCanvas.height = th;
+        const x = mapCanvas.getContext('2d');
+        for(let i=0;i<4;i++) x.drawImage(mapImg, 0, 0, tw, th); // 元の地図はごく薄いので重ねて濃くする
+        mapTex.dispose(); mapTex.needsUpdate = true;
+      }
     }
   }
-  animate();
+  mapImg.onload = () => { mapReady = true; heroLayout(); };
+  mapImg.src = 'ohashi-world-map-v2.svg';
+  heroLayout();
+  window.addEventListener('resize', heroLayout);
+  window.addEventListener('load', heroLayout);
+  heroVideo.addEventListener('loadedmetadata', heroLayout);
+
+  // 画面の中央から見た、箸の高さ（3Dの座標）
+  function heroStickOffset(px){ return -(heroBox.y + heroBox.h*(+heroVideo.dataset.stickY) - heroH/2) * px; }
+  let heroLost = false;
+  // 軽くする仕組み：描くのが追いつかない端末では、まず地図のゆがみ（動画を使う分）を止め、それでも重ければ描く回数を減らす。画像処理の部品がない端末は1秒に1回だけ
+  const heroSoft = (() => { const gl = renderer.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info');
+    return /swiftshader|llvmpipe|software|basic render/i.test(x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : ''); })();
+  let heroLevel = 0, heroGap = heroSoft ? 1000 : 0, heroLastDraw = -1e9, heroPrev = 0, heroSlow = 0, heroN = 0;
+  function heroLighter(){
+    heroLevel++;
+    if(heroLevel === 1) waterMat.uniforms.uVid.value = blankTex; else heroGap = 50;
+  }
+  if(heroSoft){ waterMat.uniforms.uVid.value = blankTex; if(!heroTouch){ renderer.setPixelRatio(1); resize(); heroLayout(); } }
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); heroLost = true; heroEl.classList.remove('is-3d'); });
+  canvas.addEventListener('webglcontextrestored', () => { heroLost = false; });
+  function animate(){
+    requestAnimationFrame(animate);
+    const r = heroEl.getBoundingClientRect();
+    if(heroLost || r.bottom <= 0){ heroPrev = 0; return; }
+    const nowMs = performance.now();
+    if(heroPrev && !heroSoft && heroLevel < 2 && nowMs > 4000){
+      const d = nowMs - heroPrev;
+      if(d < 400){ heroN++; if(d > 34) heroSlow++; }
+      if(heroN >= 90){ if(heroSlow > 45) heroLighter(); heroN = heroSlow = 0; }
+    }
+    heroPrev = nowMs;
+    if(heroGap && nowMs - heroLastDraw < heroGap) return;
+    heroLastDraw = nowMs;
+    const t = clock.getElapsedTime(), vh = window.innerHeight;
+    const sw = heroReduce ? .16 : HERO_SWING * (.5 - .5*Math.asin(.96*Math.cos(t * Math.PI*2 / HERO_PERIOD)) / Math.asin(.96)); // 一定の速さで、折り返しだけなめらかに
+    stick1.rotation.y = sw; stick2.rotation.y = -sw;
+    const sh = Math.max(0, window.scrollY - introLen()), hp = Math.min(1, sh / (vh*.8));
+    const H = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov/2)) * camera.position.z, px = H / heroH;
+    const oy = heroStickOffset(px);
+    stick1.position.y = HERO_GAP + hp*.9 + oy; stick2.position.y = -HERO_GAP - hp*.9 + oy;
+    group.position.z = -2*hp; group.rotation.x = HERO_RX + mouseY*.05; group.rotation.y = HERO_RY;
+    // 01へ向かう箸と入れ替わる間に消える
+    const out = Math.max(0, Math.min(1, (sh - vh*.42) / (vh*.3)));
+    canvas.style.opacity = (1 - out*out*(3 - 2*out)).toFixed(3);
+    if(out >= 1) return;
+    const u = waterMat.uniforms;
+    // しずくの時刻は動画に合わせる。動画が止まっている（省電力など）ときは自分の時計で8秒ごと
+    const vt = heroVideo.paused ? t % 8 : heroVideo.currentTime;
+    u.uAge.value = vt - heroDrop.t; u.uTime.value = t;
+    u.uMapOn.value = mapReady ? heroSoft ? 1 : Math.min(1, u.uMapOn.value + .012) : 0;
+    // 映り込み：水面で上下に返した箸を別の絵に描いておく
+    const waterY3 = H/2 - u.uWater.value*px;
+    heroRig.scale.y = -1; heroRig.position.y = 2*waterY3;
+    renderer.setRenderTarget(mirrorRT); renderer.clear(); renderer.render(scene, camera);
+    heroRig.scale.y = 1; heroRig.position.y = 0;
+    renderer.setRenderTarget(null); renderer.clear();
+    renderer.render(waterScene, camera); renderer.clearDepth(); renderer.render(scene, camera);
+    if(!heroEl.classList.contains('is-3d')) heroEl.classList.add('is-3d');
+  }
 
   // ── 2026-10-23 TOPの序章 ──
   // 縦書きの詩は、読み込みの幕が消えたあと自動で1行ずつ並ぶ（優奈さん「スクロールのたびでなく自動で」）。
@@ -792,85 +938,6 @@
         if(e.isIntersecting){ if(videoStarted) playVideo(); } else { video.pause(); }
       }), { threshold:0 }).observe(heroEl);
     }
-  })();
-
-  // ── 2026-10-26 水面に映る世界地図（カズさんMT：うっすら・水面に映る／浮かぶ・しずくが落ちたら揺れる・下のあたり・日本中心） ──
-  // 動画の水面(箸より下)に、少しつぶした地図を重ねる。地図は横に細く切って描き、切れごとに左右へずらして水の揺れを出す。
-  // 動画(8秒くり返し)のしずくは約1.3秒で動画の中央・縦56%に落ちる → その時刻から波の輪を広げ、5秒ほどで静まる
-  (function(){
-    const cv = document.getElementById('worldMapWater');
-    const video = heroEl.querySelector('.hero-video');
-    if(!cv || !cv.getContext || !video) return;
-    const ctx = cv.getContext('2d');
-    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // しずくの時刻と位置、地図の中心(どれも動画の箱に対する割合)。動画ごとの値は video の data-* から（PCとスマホで動画が違う）
-    const DROP_T = +video.dataset.dropT || 1.3, DROP_X = +video.dataset.dropX || .5, DROP_Y = +video.dataset.dropY || .565, CENTER_Y = +video.dataset.mapY || .74;
-    const SQUASH = .62;                                              // 水面に寝かせて見えるよう、縦をつぶす
-    const src = document.createElement('canvas'), sctx = src.getContext('2d');
-    let ready = false, dpr = 1, W = 0, H = 0, box = null, map = null, visible = true;
-    const img = new Image();
-    img.onload = () => { ready = true; layout(); };
-    img.src = 'ohashi-world-map-v2.svg';
-    function layout(){
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const r = cv.getBoundingClientRect(); W = r.width; H = r.height;
-      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-      const v = video.getBoundingClientRect();
-      box = { x: v.left - r.left, y: v.top - r.top, w: v.width, h: v.height };
-      // 大きさ：スマホは画面の横幅いっぱい近く、PCは画面の3分の2まで（動画の外の、ぼかした背景にも広がる）
-      const mw = W < 700 ? W * 1.02 : Math.min(W * .66, box.h * 1.3);
-      const mh = mw * (458.6 / 831.8) * SQUASH;
-      map = { w: mw, h: mh, x: box.x + box.w / 2 - mw / 2, y: box.y + box.h * CENTER_Y - mh / 2 };
-      if(!ready) return;
-      // 地図を薄い金色に染め、ふちを水に溶かしたものを1回だけ作っておく
-      src.width = Math.round(mw * dpr); src.height = Math.round(mh * dpr);
-      sctx.clearRect(0, 0, src.width, src.height);
-      sctx.globalCompositeOperation = 'source-over';
-      // 元の地図は線も塗りもごく薄い(9%・20%)ので、重ねて描いて濃くする
-      for(let i = 0; i < 4; i++) sctx.drawImage(img, 0, 0, src.width, src.height);
-      sctx.globalCompositeOperation = 'source-in';
-      sctx.fillStyle = '#efd7a4'; sctx.fillRect(0, 0, src.width, src.height);
-      sctx.globalCompositeOperation = 'destination-in';
-      const g = sctx.createRadialGradient(src.width / 2, src.height / 2, 0, src.width / 2, src.height / 2, src.width / 2);
-      g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(.62, 'rgba(0,0,0,.9)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-      sctx.save(); sctx.translate(src.width / 2, src.height / 2); sctx.scale(1, src.height / src.width); sctx.translate(-src.width / 2, -src.height / 2);
-      sctx.fillStyle = g; sctx.fillRect(0, -src.height * 4, src.width, src.height * 9); sctx.restore();
-      sctx.globalCompositeOperation = 'source-over';
-      draw(performance.now() / 1000);
-    }
-    function draw(now){
-      if(!ready || !map) return;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, W, H);
-      const age = video.currentTime - DROP_T;                         // しずくが落ちてからの秒数
-      const dropY = box.y + box.h * DROP_Y;
-      const ringR = age > 0 ? age * box.h * .42 : -1;                 // 波の輪の半径（奥行きの向き）。約1秒で地図の上の端に届く
-      const fade = age > 0 ? Math.max(0, 1 - age / 5) : 0;            // 5秒で静まる
-      const STRIP = 2;
-      for(let y = 0; y < map.h; y += STRIP){
-        const sy = map.y + y;
-        let dx = reduce ? 0 : Math.sin(now * 1.1 + y * .09) * .6;     // いつもの、ごく小さなゆらぎ
-        let lift = 0;
-        if(!reduce && fade > 0){
-          const d = Math.abs(sy - dropY) / .32;                       // 水面は奥行きがつぶれて見えるので、縦の距離をのばして測る
-          const k = d - ringR;
-          const env = Math.exp(-(k * k) / (2 * Math.pow(box.h * .07, 2)));
-          dx += Math.sin(k * .05) * 14 * env * fade;
-          lift = env * fade * .5;
-        }
-        ctx.globalAlpha = Math.min(1, .55 + lift);
-        ctx.drawImage(src, 0, y * dpr, src.width, STRIP * dpr, map.x + dx, sy, map.w, STRIP);
-      }
-      ctx.globalAlpha = 1;
-    }
-    function loop(t){ if(visible) draw(t / 1000); requestAnimationFrame(loop); }
-    window.addEventListener('resize', layout);
-    if('IntersectionObserver' in window){
-      new IntersectionObserver(es => es.forEach(e => { visible = e.isIntersecting; }), { threshold:0 }).observe(heroEl);
-    }
-    // 詩の1行目が出るころに、ふわっと見えてくる
-    setTimeout(() => cv.classList.add('is-on'), document.getElementById('introLoader').classList.contains('is-skip') ? 300 : 2600);
-    if(reduce){ setInterval(() => draw(0), 1000); } else { requestAnimationFrame(loop); }
   })();
 
   // magnetic button
@@ -1166,9 +1233,9 @@
     // 動画の箸（動画の高さの47%あたり）の位置にそろえる。スマホでは動画を下げているので、その分だけ下へ
     const hv = heroEl.querySelector('.hero-video').getBoundingClientRect();
     const stageTop = Math.min(0, heroEl.getBoundingClientRect().bottom - vh); // 舞台が上へ流れた分（htと同じ）は差し引く
-    const stickY = +heroEl.querySelector('.hero-video').dataset.stickY || 0.47; // 動画の中の箸の高さ（PCとスマホで違う）
+    const stickY = +heroEl.querySelector('.hero-video').dataset.stickY || 0.44; // 動画の中の箸の高さ（PCとスマホで違う）
     const vy = -((hv.top - stageTop + hv.height*stickY) - vh/2) * px; // 画面の中央からのずれ（3Dの座標）
-    const hero = { x1:0, y1:0.32 + hp*0.9 + ht + vy, r1:PI2, sw1:stick1.rotation.y, x2:0, y2:-0.32 - hp*0.9 + ht + vy, r2:PI2, sw2:stick2.rotation.y, sc:1, z:-2*hp, ry:-0.3, rx:0.18 };
+    const hero = { x1:0, y1:HERO_GAP + hp*0.9 + ht + vy, r1:PI2, sw1:stick1.rotation.y, x2:0, y2:-HERO_GAP - hp*0.9 + ht + vy, r2:PI2, sw2:stick2.rotation.y, sc:1, z:-2*hp, ry:HERO_RY, rx:HERO_RX };
 
     // ORIGIN：「( ORIGIN )」の上の帯で、端 → 箸 → 橋 と形を変える（TOPの「はしから、はしまで、はしで、はしをかける」と同じ順。「つなぐ」で終える）
     // どれも横向きのまま。向きを返す（裏返す）動きは入れない：画面の中で回すと途中で縦に立ち（立て箸）、奥行きで回すと途中の形が崩れるため
@@ -1360,22 +1427,57 @@
       }
     }
     // CONTACTの箸（1本の部品だけの作り）もグループに入れ替える
+    // 2026-10-30 優奈さん：CONTACTの箸をトップの動画の箸に寄せる（金の細い帯・ふちの光）。艶は丸い形のまま、周りの光の映り込みで出す（CONTACTの箸だけ）
+    const bandThin = new THREE.CylinderGeometry(0.113, 0.113, 0.08, 40);
+    [[ctaRenderer, ctaScene], [renderer, scene]].forEach(([rr, sc]) => { // 2026-12-25 TOPの箸も同じ映り込みで艶を出す
+      const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
+      const x = c.getContext('2d');
+      x.fillStyle = '#050403'; x.fillRect(0, 0, 1024, 512);
+      const sky = x.createLinearGradient(0, 0, 0, 200);
+      sky.addColorStop(0, 'rgba(255,244,224,.9)'); sky.addColorStop(1, 'rgba(255,244,224,0)');
+      x.fillStyle = sky; x.fillRect(0, 0, 1024, 200);
+      [[180, 70, 1], [520, 40, .8], [840, 90, .9]].forEach(([cx, w, a]) => {
+        const g = x.createLinearGradient(cx - w, 0, cx + w, 0);
+        g.addColorStop(0, 'rgba(255,240,215,0)'); g.addColorStop(.5, `rgba(255,240,215,${a})`); g.addColorStop(1, 'rgba(255,240,215,0)');
+        x.fillStyle = g; x.fillRect(cx - w, 0, w * 2, 512);
+      });
+      const t = new THREE.CanvasTexture(c);
+      t.mapping = THREE.EquirectangularReflectionMapping;
+      const pm = new THREE.PMREMGenerator(rr);
+      sc.environment = pm.fromEquirectangular(t).texture;
+      t.dispose(); pm.dispose();
+    });
     function rebuildCta(mesh, style){
+      const m = mats(style);
+      mesh.clear();
       mesh.geometry = geoTaper;
-      mesh.material = mats(style).body;
+      mesh.material = m.body;
+      if(style === 'a' || style === 'a2'){ m.band.emissive.set(0xe3b04b); m.band.emissiveIntensity = .4; const r = new THREE.Mesh(bandThin, m.band); r.position.y = -L/2 + 1.25; mesh.add(r); }
+      if(style === 'a2'){
+        const edge = new THREE.Mesh(geoTaper, new THREE.MeshBasicMaterial({ color:0xb89a62, transparent:true, opacity:.2, side:THREE.BackSide, blending:THREE.AdditiveBlending, depthWrite:false }));
+        edge.scale.set(1.14, 1.005, 1.14);
+        mesh.add(edge);
+      }
     }
     function apply(style){
       [stick1, stick2, jStick1, jStick2].forEach(g => build(g, style));
+      // TOPの箸：漆の黒をしっかり出し、ふちの光は細く（2026-12-25）
+      if(style === 'a2') [stick1, stick2].forEach(g => {
+        const [body, ring, edge] = g.children;
+        body.material.color.set(0x030303); body.material.envMapIntensity = .8; body.material.roughness = .12;
+        ring.material.emissive.set(0xe3b04b); ring.material.emissiveIntensity = .3;
+        edge.scale.set(1.12, 1.004, 1.12); edge.material.opacity = .3;
+      });
       rebuildCta(ctaStick1, style); rebuildCta(ctaStick2, style);
       // 白木は、金色がかった照明だと金の箸に見えてしまうので、照明を白に近づける
       const warm = style !== 'b';
       // A＋：後ろからの光を白く強くして、箸のふちに細い光の線を出す
-      [rim, jRim, ctaRim].forEach(l => { l.color.set(style === 'a2' ? 0xeef2ff : 0x88aaff); l.intensity = style === 'a2' ? 4.2 : (l === ctaRim ? 1.3 : 1.6); l.position.set(style === 'a2' ? -2 : -5, style === 'a2' ? 4 : -2, style === 'a2' ? -3 : -4); });
+      [rim, jRim, ctaRim].forEach(l => { l.color.set(style === 'a2' ? 0xeef2ff : 0x88aaff); l.intensity = style === 'a2' ? (l === rim ? 2.4 : 4.2) : (l === ctaRim ? 1.3 : 1.6); l.position.set(style === 'a2' ? -2 : -5, style === 'a2' ? 4 : -2, style === 'a2' ? -3 : -4); });
       [key, jKey, ctaKey].forEach(l => l.color.set(warm ? 0xffe3a8 : 0xfff8f0));
+      key.intensity = 2; key.color.set(0xfff1da); fill.intensity = .5;
       [fill, jFill, ctaFill].forEach(l => l.color.set(warm ? 0xffb877 : 0xf4efe8));
       document.querySelectorAll('.hashi-switch button').forEach(b => b.classList.toggle('is-on', b.dataset.style === style));
       lastKey = ''; settled = false; // 止まっていても描き直す
-      if(!visible){ renderer.render(scene, camera); }
     }
     // 本番は A＋（黒漆＋ふち光）に固定（Kazさん決定 2026-09-22）
     let style = 'a2';
@@ -1383,6 +1485,7 @@
       style = b.dataset.style; history.replaceState(null, '', '#' + style); apply(style);
     }));
     apply(style);
+    animate(); // TOPの箸はここから動かす（箸の形ができてから）
   })();
 
   // サイト内共通ナビゲーション

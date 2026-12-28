@@ -40,6 +40,15 @@
   .detail-title{ position:relative; z-index:1; font-size:clamp(32px,6vw,58px); font-weight:600; letter-spacing:.03em; line-height:1.5; max-width:900px; }
   .detail-title em{ font-style:normal; font-weight:800; font-size:1.08em; color:var(--gold2); }
   .detail-sub{ position:relative; z-index:1; margin-top:24px; font-size:12.5px; letter-spacing:.08em; color:rgba(245,242,234,.5); }
+  /* 2026-11-06 見出しの後ろに「女性の手が箸を箸置きに置く」動画。箸が文字に重ならないよう見出しの下を広げ、動画は下寄せ・上下をぼかす */
+  header.detail-hero.has-video{ padding-bottom:300px; }
+  .hero-video{ position:absolute; inset:0; z-index:0; pointer-events:none; -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 55%,#000 85%,transparent 100%); mask-image:linear-gradient(to bottom,transparent 0,#000 55%,#000 85%,transparent 100%); }
+  /* 動画の光(箸置き)は横の53.9%の位置にある→その位置が見出しの中心に来るよう左へずらす(11/6 優奈さん「センターがずれて見える」) */
+  .hero-video video{ position:absolute; top:0; left:50%; width:110%; height:100%; max-width:none; transform:translateX(-53.9%); object-fit:cover; object-position:50% 100%; opacity:.78; display:block; }
+  @media(max-width:700px){
+    header.detail-hero.has-video{ padding-bottom:210px; }
+    .hero-video video{ top:auto; bottom:0; width:auto; height:300px; transform:translateX(-53.9%); object-fit:contain; }
+  }
 
   section.facts{ padding:100px 6vw 120px; max-width:640px; margin:0 auto; }
   .fact-row{ display:flex; flex-wrap:wrap; gap:6px 24px; padding:22px 0; border-bottom:1px solid rgba(245,242,234,.12); opacity:0; transform:translateY(14px); transition:opacity .7s ease, transform .7s ease; }
@@ -52,6 +61,19 @@
   .detail-cta em{ font-style:normal; color:var(--gold2); }
   .cta-link{ display:inline-flex; align-items:center; justify-content:center; width:170px; height:170px; border-radius:50%; border:1px solid var(--gold); font-size:12px; letter-spacing:.15em; color:var(--gold2); transition:background .3s ease, transform .2s ease; }
   .cta-link:hover{ background:rgba(227,176,75,.08); transform:scale(1.05); }
+  /* 2026-11-06 「ここから、架かる。」の後ろに、霧の水面にかかる木の橋をうすく(優奈さん「Bを薄く」) */
+  section.detail-cta{ position:relative; overflow:hidden; }
+  section.detail-cta::before{ content:""; position:absolute; inset:0; z-index:0; pointer-events:none; background:url(media/cta_bridge.webp) center 22%/cover no-repeat; opacity:.32; -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 35%,#000 85%,transparent 100%); mask-image:linear-gradient(to bottom,transparent 0,#000 35%,#000 85%,transparent 100%); }
+  section.detail-cta > *{ position:relative; z-index:1; }
+  /* 2026-11-06 橋を動画に(Higgsfield Wan3・7秒ループ・media/cta_bridge.mp4)。再生が始まったら静止画(::before)と入れ替える。動きを減らす設定では静止画のまま */
+  section.detail-cta::before{ transition:opacity .8s ease; }
+  section.detail-cta.is-video::before{ opacity:0; }
+  section.detail-cta > video.cta-bg{ position:absolute; z-index:0; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 22%; pointer-events:none; opacity:0; transition:opacity .8s ease; -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 35%,#000 85%,transparent 100%); mask-image:linear-gradient(to bottom,transparent 0,#000 35%,#000 85%,transparent 100%); }
+  section.detail-cta.is-video > video.cta-bg{ opacity:.32; }
+  @media(max-width:1100px){ section.detail-cta > video.cta-bg{ inset:auto auto 0 50%; width:auto; max-width:none; height:68%; aspect-ratio:16/9; object-fit:fill; transform:translateX(-50%); -webkit-mask-image:radial-gradient(ellipse 34% 60% at 50% 82%,#000 55%,transparent 100%); mask-image:radial-gradient(ellipse 34% 60% at 50% 82%,#000 55%,transparent 100%); } }
+  @media(max-width:700px){ section.detail-cta > video.cta-bg{ height:58%; -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 35%,#000 85%,transparent 100%); mask-image:linear-gradient(to bottom,transparent 0,#000 35%,#000 85%,transparent 100%); } }
+  @media(max-width:1100px){ section.detail-cta::before{ background-size:auto 68%; background-position:center bottom; -webkit-mask-image:radial-gradient(ellipse 34% 60% at 50% 82%,#000 55%,transparent 100%); mask-image:radial-gradient(ellipse 34% 60% at 50% 82%,#000 55%,transparent 100%); } }
+  @media(max-width:700px){ section.detail-cta::before{ background-image:url(media/cta_bridge_sp.webp); background-size:auto 58%; -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 35%,#000 85%,transparent 100%); mask-image:linear-gradient(to bottom,transparent 0,#000 35%,#000 85%,transparent 100%); } }
 
   footer{ text-align:center; padding:50px 20px 70px; font-size:10.5px; color:rgba(245,242,234,.4); line-height:1.9; background:var(--ink); border-top:1px solid rgba(227,176,75,.18); }
 
@@ -124,9 +146,10 @@
   <a class="nav-contact" href="index.html#sec03">CONTACT →</a>
 </nav>
 
-<header class="detail-hero">
+<header class="detail-hero has-video">
+  <div class="hero-video" aria-hidden="true"><video id="heroVideo" src="media/company_hashi.mp4" poster="media/company_hashi.jpg" muted playsinline autoplay preload="auto"></video></div>
   <div class="eyebrow">COMPANY</div>
-  <h1 class="detail-title">2本で、<em>1膳。</em></h1>
+  <h1 class="detail-title">&nbsp;2本で、<em>1膳。</em></h1><!-- 11/6 優奈さん: 最後の「。」の空きとつり合うよう、2本の前に半角の空白 -->
   <p class="detail-sub">O-HA-SHI — Japanese for chopsticks.<br>Two halves, whole only together.</p>
 </header>
 
@@ -144,6 +167,7 @@
 </section>
 
 <section class="detail-cta">
+  <video class="cta-bg" src="media/cta_bridge.mp4" poster="media/cta_bridge_poster.webp" muted loop playsinline preload="none" aria-hidden="true"></video>
   <p>まだない物語が、<br><em>ここから、架かる。</em></p>
   <a class="cta-link" href="index.html#sec03">CONTACT</a>
 </section>
@@ -169,11 +193,28 @@
   window.addEventListener('load', checkReveal);
   setTimeout(checkReveal, 800);
 
-  const navToggle = document.getElementById('navToggle');
+  /* 2026-11-06 見出しの動画: 1回だけ再生して、箸を置いた最後の絵で止める(くり返さない)。動きを減らす設定の人には最後の絵だけ見せる */
+const heroVideo = document.getElementById('heroVideo');
+if(heroVideo){
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    heroVideo.removeAttribute('autoplay'); heroVideo.pause(); heroVideo.poster = 'media/company_hashi_end.jpg'; heroVideo.preload = 'none';
+  }else{
+    const p = heroVideo.play(); if(p && p.catch) p.catch(()=>{ heroVideo.poster = 'media/company_hashi_end.jpg'; });
+  }
+}
+const navToggle = document.getElementById('navToggle');
   const navPanel = document.getElementById('navPanel');
   const navClose = document.getElementById('navClose');
   navToggle.addEventListener('click', ()=>navPanel.classList.add('is-open'));
   navClose.addEventListener('click', ()=>navPanel.classList.remove('is-open'));
+  // 2026-11-06 動画(見出し下の写真の動画・CTAの橋)は画面に近づいたら再生、離れたら止める。動きを減らす設定では再生しない(静止画のまま)
+  (function(){
+    const vids = Array.from(document.querySelectorAll('.detail-photo video, video.cta-bg'));
+    if(!vids.length || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    vids.forEach(v=>{ if(v.classList.contains('cta-bg')) v.addEventListener('playing', ()=>v.parentElement.classList.add('is-video')); });
+    const io = new IntersectionObserver(entries=>entries.forEach(e=>{ const v = e.target; if(e.isIntersecting){ const p = v.play(); if(p && p.catch) p.catch(()=>{}); } else { v.pause(); } }), {rootMargin:'200px 0px'});
+    vids.forEach(v=>io.observe(v));
+  })();
 </script>
 </body>
 </html>
